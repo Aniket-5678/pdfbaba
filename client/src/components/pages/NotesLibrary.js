@@ -62,9 +62,9 @@ export default function NotesLibrary({ categoryOverride } = {}) {
       <Seo title={category ? category.replace(/-/g, " ") + " Study Notes" : "Study Notes"} />
       <PageHero
         eyebrow="READ. UNDERSTAND. BUILD."
-        title={category ? category.replace(/-/g, " ") : "A library for"}
-        accent={category ? "study notes." : "curious minds."}
-        description="Explore clear explanations, practical examples and study notes. Find a topic and make it your own."
+        title={category ? category.replace(/-/g, " ") : "Free Programming Notes"}
+        accent={category ? "study notes." : "& Study Materials"}
+        description={category ? "Explore study materials for this topic, then use the examples and explanations to practise at your own pace." : "Codebricket brings together structured programming and technology learning resources for students, beginners and developers. Explore concepts, practical explanations and study materials across software development."}
       >
         {category && (
           <Link to="/categories" className="mt-6 inline-flex items-center gap-2 text-xs font-bold text-violet-600">
@@ -73,6 +73,10 @@ export default function NotesLibrary({ categoryOverride } = {}) {
         )}
       </PageHero>
       <section className="mx-auto max-w-7xl px-5 py-10 sm:px-10">
+        <section aria-labelledby="notes-introduction" className="mb-8 max-w-4xl">
+          <h2 id="notes-introduction" className="text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl">Programming study materials for steady learning</h2>
+          <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-base">Use these coding notes to review programming concepts and practical explanations at your own pace. The library is intended to support learners exploring web development, programming languages and frameworks, databases and backend technologies, DevOps and cloud computing, and modern software development.</p>
+        </section>
         <div className="mb-6 flex flex-wrap gap-2">
           <Link
             className={
@@ -98,6 +102,11 @@ export default function NotesLibrary({ categoryOverride } = {}) {
             </Link>
           ))}
         </div>
+        <div className="mb-6 rounded-2xl border border-slate-100 bg-slate-50/70 p-4 sm:p-5">
+          <h2 className="text-base font-bold text-slate-900">Explore technology categories</h2>
+          <p className="mt-2 text-sm leading-6 text-slate-600">Choose a category above to browse its available notes, or use search to find a topic across the current list. Categories shown here come from the learning library.</p>
+          {cats.length > 0 && <p className="mt-2 text-xs leading-5 text-slate-500">Available topics include {cats.map((c) => c.name).join(", ")}.</p>}
+        </div>
         <SearchBox
           value={query}
           onChange={(e) => { setQuery(e.target.value); setPage(1); }}
@@ -113,28 +122,28 @@ export default function NotesLibrary({ categoryOverride } = {}) {
         <div className="mt-8">
           <Status loading={loading} error={error} empty={!filtered.length} />
           {!loading && !error && (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5">
               {visibleNotes.map((n) => (
                 <Reveal key={n._id}>
                   <Link
                     to={"/note/" + n.slug}
                     className={
                       panel +
-                      " group flex h-full flex-col transition hover:-translate-y-1 hover:border-violet-300"
+                      " group flex h-full min-w-0 flex-col !p-2 transition hover:-translate-y-1 hover:border-violet-300 sm:!p-4 lg:!p-6"
                     }
                   >
-                    <BookOpen className="mb-6 text-orange-500" size={28} />
-                    <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-violet-600">
+                    <BookOpen className="mb-3 h-5 w-5 text-orange-500 sm:mb-6 sm:h-7 sm:w-7" size={28} />
+                    <p className="mb-1 break-words text-[10px] font-bold uppercase tracking-wider text-violet-600 sm:mb-2">
                       {n.category}
                     </p>
-                    <h2 className="text-xl font-bold">{n.title}</h2>
-                    <p className="mt-3 flex-1 text-sm leading-6 text-slate-500">
+                    <h2 className="break-words text-sm font-bold sm:text-xl">{n.title}</h2>
+                    <p className="mt-2 line-clamp-3 flex-1 break-words text-xs leading-5 text-slate-500 sm:mt-3 sm:line-clamp-none sm:text-sm sm:leading-6">
                       {n.excerpt ||
                         "Explore this note and build your understanding."}
                     </p>
-                    <span className="mt-6 flex items-center justify-between text-sm font-bold text-violet-600">
+                    <span className="mt-3 flex items-center justify-between text-xs font-bold text-violet-600 sm:mt-6 sm:text-sm">
                       Read note
-                      <ArrowRight size={18} />
+                      <ArrowRight className="h-4 w-4 sm:h-[18px] sm:w-[18px]" size={18} />
                     </span>
                   </Link>
                 </Reveal>
@@ -148,6 +157,53 @@ export default function NotesLibrary({ categoryOverride } = {}) {
             {Array.from({ length: pageCount }, (_, index) => index + 1).map((pageNumber) => <button type="button" key={pageNumber} aria-label={`Notes page ${pageNumber}`} aria-current={page === pageNumber ? "page" : undefined} onClick={() => { setPage(pageNumber); window.scrollTo({ top: 0, behavior: "smooth" }); }} className={"h-10 min-w-10 rounded-xl px-3 text-sm font-bold transition " + (page === pageNumber ? "bg-violet-600 text-white shadow-md shadow-violet-200" : "border border-slate-200 bg-white text-slate-600 hover:border-violet-300")}>{pageNumber}</button>)}
             <button type="button" disabled={page === pageCount} onClick={() => { setPage(page + 1); window.scrollTo({ top: 0, behavior: "smooth" }); }} aria-label="Next notes page" className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-violet-300 disabled:cursor-not-allowed disabled:opacity-40">Next <ChevronRight size={16}/></button>
           </nav>
+        )}
+        {!category && (
+          <section aria-labelledby="learning-guide" className="mt-14 grid min-w-0 gap-5 lg:grid-cols-2">
+            <article className={guidePanel}>
+              <h2 id="learning-guide" className="text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl">What you can learn</h2>
+              <p className="mt-3 text-sm leading-7 text-slate-600">Start with programming fundamentals such as variables, data types, conditions, loops and functions. These building blocks help you read code and solve problems in a deliberate way. From there, frontend development covers the interfaces people use, while backend development handles application logic and data exchange. Learning both sides gives you a foundation for full-stack web development.</p>
+              <p className="mt-3 text-sm leading-7 text-slate-600">Database management helps you organise and retrieve application data. Development tools support writing, running and debugging code, while cloud computing and DevOps introduce ways teams deploy and maintain software. Study a practical coding concept, try it with different inputs, and connect it to a small project to see how the pieces fit together.</p>
+            </article>
+            <article className={guidePanel}>
+              <h2 className="text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl">How to Start Learning Programming</h2>
+              <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-slate-600">
+                <li>Begin with programming fundamentals and how instructions run.</li>
+                <li>Learn variables, data types, conditions and loops.</li>
+                <li>Practise functions and break problems into smaller steps.</li>
+                <li>For web development, study HTML, CSS and JavaScript.</li>
+                <li>Explore frontend and backend frameworks after understanding the basics.</li>
+                <li>Learn how databases store information and APIs exchange it.</li>
+                <li>Build small projects, review what is difficult, and improve them gradually.</li>
+              </ol>
+            </article>
+            <article className={guidePanel}>
+              <h2 className="text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl">How to use these notes</h2>
+              <p className="mt-3 text-sm leading-7 text-slate-600">Read each topic carefully and focus on why an example works instead of memorising it. Recreate examples independently, experiment with different inputs and explain the result in your own words. Revisit difficult concepts after a break, then apply what you learned in a small project. Notes are a useful reference; regular practice helps turn an explanation into a skill.</p>
+            </article>
+            <article className={guidePanel}>
+              <h2 className="text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl">Keep learning through practice</h2>
+              <p className="mt-3 text-sm leading-7 text-slate-600">Choose one manageable topic, study it with a question in mind, and write a small program that uses the idea. Explore another technology when the basics feel familiar, and keep building projects that help you practise. Consistent study, experimentation and reflection make it easier to see how programming concepts work together.</p>
+            </article>
+            <article className={guidePanel + " lg:col-span-2"}>
+              <h2 className="text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl">Frequently asked questions</h2>
+              <div className="mt-4 grid min-w-0 gap-3 md:grid-cols-2">
+                {[
+                  ["Are Codebricket programming notes free to access?", "The notes listed on this page are available to browse without a paid subscription."],
+                  ["Are these notes suitable for beginners?", "Beginners can use the notes to explore topics at their own pace. Start with fundamentals and look up any prerequisite concept that is unfamiliar."],
+                  ["Can I use these notes to learn web development?", "Yes. Browse the available web development topics and study the concepts that match your current level."],
+                  ["Do the notes include programming examples?", "Some notes may include examples or practical explanations. The format and detail can differ by topic, so check the individual note."],
+                  ["Which programming technologies can I learn?", "Available subjects are shown in the category links above and may include languages, frameworks and other technology topics."],
+                  ["How should I practise after studying a topic?", "Recreate an example, change its inputs, predict the result and explain what happened. Then use the idea in a small independent exercise or project."],
+                ].map(([question, answer]) => (
+                  <div key={question} className="min-w-0 rounded-2xl border border-slate-100 bg-slate-50/60 p-4 sm:p-5">
+                    <h3 className="break-words text-sm font-bold leading-6 text-slate-900">{question}</h3>
+                    <p className="mt-2 text-sm leading-6 text-slate-600">{answer}</p>
+                  </div>
+                ))}
+              </div>
+            </article>
+          </section>
         )}
         {!loading && !error && <section className="mt-14 overflow-hidden rounded-[28px] border border-violet-100 bg-gradient-to-br from-violet-50 via-white to-orange-50 p-6 sm:p-9"><div className="grid gap-7 md:grid-cols-[.8fr_1.2fr] md:items-center"><div><span className="inline-flex rounded-full bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.16em] text-violet-700">A more useful study session</span><h2 className="mt-4 text-2xl font-extrabold tracking-tight text-slate-950">Read with a question in mind.</h2><p className="mt-3 text-sm leading-7 text-slate-600">Choose one idea you want to understand, then look for its definition, example and limits as you read.</p></div><div className="grid gap-3 sm:grid-cols-3">{[["01","Pause and recall","After a section, explain the point without looking back."] , ["02","Try a small example","Change an input or condition and predict what should happen."] , ["03","Return with a purpose","Use tags and search to revisit a concept when it comes up in your work."]].map(([number,title,text])=><article key={number} className="rounded-2xl border border-white bg-white/80 p-4 shadow-sm"><span className="text-xs font-extrabold text-orange-500">{number}</span><h3 className="mt-2 text-sm font-bold text-slate-900">{title}</h3><p className="mt-2 text-xs leading-5 text-slate-500">{text}</p></article>)}</div></div></section>}
         {!loading && !error && (
