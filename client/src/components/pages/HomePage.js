@@ -1,66 +1,130 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
+import axios from "axios";
 import Layout from "../Layout/Layout";
 import Banner from "./Banner";
 import Services from "./Services";
 import LearningCategories from "./LearningCategories";
+import LatestProgrammingNotes from "./LatestProgrammingNotes";
 import CodingPracticeSection from "./CodingPracticeSection";
 import WebsiteBuilderSection from "./WebsiteBuilderSection";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
   Layers,
   Smartphone,
   LayoutGrid,
   Code2,
   Youtube,
-  Search,
-  ArrowUpRight,
+  Plus,
+  Minus,
 } from "lucide-react";
 import { FaReact, FaNodeJs } from "react-icons/fa";
 export default function HomePage() {
+  const [openFaq, setOpenFaq] = useState(null);
+  const [tutorials, setTutorials] = useState([]);
+  const [tutorialsLoading, setTutorialsLoading] = useState(true);
+  const [tutorialsError, setTutorialsError] = useState("");
+  const tutorialSliderRef = useRef(null);
+  const faqs = [
+    ["What is Codebricket?", "Codebricket is a programming learning platform designed to help students and developers explore study materials, improve coding skills, discover video tutorials, prepare through learning roadmaps, and build real-world projects."],
+    ["Can beginners use Codebricket?", "Absolutely. Beginners can start by exploring programming notes and learning resources, understand fundamental concepts, practice coding challenges, and gradually develop their technical skills."],
+    ["What learning resources are available on Codebricket?", "Codebricket brings together programming notes, coding practice, video tutorials, practice quizzes, exam roadmaps, developer resources, and ready-to-use website projects."],
+    ["Where can I find programming notes and study materials?", "Visit the Programming Notes section to explore available study materials and technical topics. You can use these resources to understand programming concepts and strengthen your fundamentals."],
+    ["What is the Learning Hub?", "The Learning Hub helps users discover useful YouTube tutorials and programming learning channels. It includes resources for understanding development concepts and finding guidance for common coding errors."],
+    ["Can I practice programming on Codebricket?", "Yes. Explore Coding Practice to work on programming challenges, improve problem-solving abilities, and strengthen your understanding through practical exercises."],
+    ["What is the purpose of Practice Quiz?", "Practice Quiz allows learners to test their understanding of available topics through interactive quizzes and identify areas where they can improve."],
+    ["What is the Exam Roadmap section?", "Exam Roadmap provides structured learning guidance and available preparation resources to help users understand what to study and how to organize their preparation."],
+    ["Can I explore real-world website projects?", "Yes. The Website Projects section showcases available ready-to-use website projects and source code. Explore project details and technologies before choosing a project."],
+    ["How should I get started with Codebricket?", "Start with a programming topic that interests you. Explore its notes, discover relevant tutorials, practice coding challenges, test your knowledge with quizzes, and gradually work on projects."],
+  ];
+  useEffect(() => {
+    const controller = new AbortController();
+    axios.get("/api/v1/learning-tutorials", { signal: controller.signal })
+      .then(({ data }) => {
+        if (controller.signal.aborted) return;
+        const sorted = (Array.isArray(data) ? data : []).slice().sort((a, b) => {
+          const dateA = new Date(a.createdAt || 0).getTime();
+          const dateB = new Date(b.createdAt || 0).getTime();
+          return (Number.isFinite(dateB) ? dateB : 0) - (Number.isFinite(dateA) ? dateA : 0);
+        });
+        setTutorials(sorted.slice(0, 4));
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setTutorialsError("Tutorials could not be loaded right now. Please try again soon.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setTutorialsLoading(false);
+      });
+    return () => controller.abort();
+  }, []);
   return (
     <Layout>
       <Banner />
-      <section className="mx-auto max-w-[1360px] px-5 pb-12 pt-2 sm:px-10 sm:pb-16">
-        <div className="relative isolate overflow-hidden rounded-[30px] border border-slate-200 bg-white shadow-[0_24px_70px_-45px_rgba(15,23,42,.3)]">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 -z-10 h-80 w-80 rounded-full bg-red-100/80 blur-3xl" />
-          <div className="grid lg:grid-cols-[1.2fr_.8fr]">
-            <div className="p-6 sm:p-9 lg:p-11">
-              <span className="inline-flex items-center gap-2 rounded-full border border-red-100 bg-red-50/70 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[.15em] text-red-700 sm:text-[11px]">
-                <Youtube size={14} /> The smarter way to learn
+      <LearningCategories homePage />
+      <LatestProgrammingNotes />
+      <section className="relative overflow-hidden bg-gradient-to-b from-white via-red-50/20 to-white px-4 py-10 sm:px-8 sm:py-12 lg:px-10 lg:py-14" aria-labelledby="home-tutorials-heading">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-red-100/50 blur-3xl" />
+        <div className="relative mx-auto max-w-[1360px]">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
+            <div className="max-w-3xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-red-100 bg-red-50/80 px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-[.15em] text-red-700 sm:text-[10px]">
+                <Youtube size={14} /> LEARN WITH VIDEO TUTORIALS
               </span>
-              <h2 className="mt-5 max-w-2xl text-[27px] font-extrabold leading-[1.12] tracking-[-.04em] text-slate-950 sm:text-4xl lg:text-[42px]">
-                Find your next course. <span className="text-red-600">Skip the search spiral.</span>
+              <h2 id="home-tutorials-heading" className="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-slate-950 sm:mt-4 sm:text-3xl lg:text-4xl">
+                Learn Something <span className="bg-gradient-to-r from-red-600 to-violet-600 bg-clip-text text-transparent">New Today</span>
               </h2>
-              <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
-                YouTube has great free programming courses. Finding the right one can take time. Browse curated guides by language, discover learning channels, and jump straight to lessons that match what you want to learn.
+              <p className="mt-2 max-w-2xl text-xs leading-5 text-slate-600 sm:mt-3 sm:text-sm sm:leading-6">
+                Discover helpful programming tutorials, expert guidance, and practical learning resources to improve your development skills.
               </p>
-              <div className="mt-7 grid gap-3 sm:grid-cols-3">
-                {[["01", "Pick a language"], ["02", "Find a channel"], ["03", "Start learning"]].map(([step, label]) => (
-                  <div key={step} className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-3">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[10px] font-extrabold text-red-600 shadow-sm">{step}</span>
-                    <span className="text-xs font-bold text-slate-700">{label}</span>
-                  </div>
-                ))}
-              </div>
-              <Link to="/learning-hub" className="group mt-7 inline-flex min-h-12 items-center justify-center gap-3 rounded-xl bg-red-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-red-200/70 transition duration-200 hover:-translate-y-0.5 hover:bg-red-700 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2">
-                <Youtube size={18} /> Explore YouTube Tutorials <ArrowRight size={16} className="transition group-hover:translate-x-1" />
-              </Link>
-              <p className="mt-3 text-[11px] font-medium text-slate-400">Free learning resources · Curated by programming language</p>
             </div>
-            <aside aria-label="Example tutorial discovery" className="relative flex min-h-[280px] items-center justify-center overflow-hidden bg-slate-950 p-6 sm:p-9 lg:min-h-full">
-              <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_10%,rgba(239,68,68,.24),transparent_45%),radial-gradient(ellipse_at_10%_90%,rgba(99,102,241,.2),transparent_45%)]" />
-              <div className="relative w-full max-w-sm rounded-2xl border border-white/10 bg-white/[.07] p-5 shadow-2xl backdrop-blur-sm sm:p-6">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-600 text-white shadow-lg shadow-red-950/30"><Youtube size={19} /></span><div><p className="text-[10px] font-bold uppercase tracking-[.14em] text-slate-400">Learning hub</p><p className="mt-0.5 text-sm font-bold text-white">Choose what to learn</p></div></div>
-                  <ArrowUpRight size={17} className="text-slate-500" />
-                </div>
-                <div className="mt-5 flex items-center gap-2 rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-xs text-slate-400"><Search size={14} /><span>Search language or topic</span></div>
-                <p className="mb-2 mt-5 text-[10px] font-bold uppercase tracking-[.14em] text-slate-500">Explore a language</p>
-                <div className="flex flex-wrap gap-2">{[["JavaScript", "bg-amber-300/10 text-amber-200"], ["Python", "bg-blue-300/10 text-blue-200"], ["React", "bg-cyan-300/10 text-cyan-200"], ["Java", "bg-orange-300/10 text-orange-200"]].map(([name, color]) => <span key={name} className={`rounded-lg px-3 py-2 text-[11px] font-bold ${color}`}>{name}</span>)}</div>
-                <div className="mt-5 flex items-center gap-2 border-t border-white/10 pt-4 text-[11px] font-semibold text-slate-400"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Curated guides with direct YouTube links</div>
+            {!tutorialsLoading && tutorials.length > 1 && (
+              <div className="hidden items-center gap-2 md:flex lg:hidden">
+                <button type="button" aria-label="Scroll tutorials left" onClick={() => tutorialSliderRef.current?.scrollBy({ left: -300, behavior: "smooth" })} className="grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-red-200 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400">
+                  <ChevronLeft size={18} />
+                </button>
+                <button type="button" aria-label="Scroll tutorials right" onClick={() => tutorialSliderRef.current?.scrollBy({ left: 300, behavior: "smooth" })} className="grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-red-200 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400">
+                  <ChevronRight size={18} />
+                </button>
               </div>
-            </aside>
+            )}
+          </div>
+
+          {tutorialsError && <p role="alert" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-800 sm:text-sm">{tutorialsError}</p>}
+
+          {tutorialsLoading ? (
+            <div role="status" aria-label="Loading tutorials" className="flex min-w-0 snap-x snap-mandatory gap-4 overflow-hidden">
+              {Array.from({ length: 4 }, (_, index) => <div key={index} className="flex min-h-[230px] w-[82%] min-w-0 shrink-0 snap-start flex-col rounded-2xl border border-slate-200 bg-white p-3.5 sm:min-h-[250px] sm:w-[47%] sm:p-5 md:w-[31%] lg:w-auto lg:flex-1"><div className="flex items-center justify-between"><div className="h-9 w-9 animate-pulse rounded-xl bg-red-50"/><div className="h-3 w-20 animate-pulse rounded bg-slate-100"/></div><div className="mt-5 h-4 w-4/5 animate-pulse rounded bg-slate-100"/><div className="mt-2 h-4 w-3/5 animate-pulse rounded bg-slate-100"/><div className="mt-3 h-3 animate-pulse rounded bg-slate-100"/><div className="mt-2 h-3 w-5/6 animate-pulse rounded bg-slate-100"/><div className="mt-2 h-3 w-2/3 animate-pulse rounded bg-slate-100"/><div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-4"><div className="h-3 w-24 animate-pulse rounded bg-slate-100"/><div className="h-9 w-28 animate-pulse rounded-lg bg-red-50"/></div></div>)}
+            </div>
+          ) : tutorials.length > 0 ? (
+            <div ref={tutorialSliderRef} className="flex min-w-0 snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:pb-0">
+              {tutorials.map((tutorial) => (
+                <article key={tutorial._id} className="group flex min-h-[230px] w-[82%] min-w-0 shrink-0 snap-start flex-col rounded-2xl border border-slate-200 bg-white p-3.5 shadow-[0_12px_34px_-28px_rgba(30,41,59,.5)] transition duration-200 hover:-translate-y-1 hover:border-red-100 hover:shadow-lg sm:min-h-[250px] sm:w-[47%] sm:p-5 md:w-[31%] lg:w-auto">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-red-50 text-red-600 sm:h-10 sm:w-10 sm:rounded-2xl"><Youtube size={18} /></span>
+                      <span className="text-[9px] font-bold uppercase tracking-[.13em] text-slate-400 sm:text-[10px]">Video tutorial</span>
+                    </div>
+                    <h3 className="mt-4 line-clamp-2 break-words text-sm font-extrabold leading-snug text-slate-950 sm:mt-5 sm:text-base">{tutorial.title}</h3>
+                    <p className="mt-2 line-clamp-3 break-words text-[11px] leading-4 text-slate-600 sm:mt-2.5 sm:text-xs sm:leading-5">{tutorial.description}</p>
+                    <div className="mt-auto flex min-w-0 items-end justify-between gap-2 border-t border-slate-100 pt-3 sm:pt-4">
+                      <div className="min-w-0"><p className="text-[9px] font-semibold uppercase tracking-wider text-slate-400 sm:text-[10px]">YouTube channel</p><p className="mt-0.5 truncate text-[11px] font-bold text-slate-800 sm:text-xs">{tutorial.channelName}</p></div>
+                      <a href={tutorial.channelUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg bg-red-600 px-2.5 text-[10px] font-bold text-white transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 sm:min-h-10 sm:gap-2 sm:rounded-xl sm:px-3 sm:text-xs">Watch Tutorial <ArrowUpRight size={14}/></a>
+                    </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            !tutorialsError && <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-9 text-center sm:py-12">
+              <span className="mx-auto grid h-11 w-11 place-items-center rounded-2xl bg-red-50 text-red-600"><Youtube size={20}/></span>
+              <h3 className="mt-3 text-sm font-bold text-slate-900 sm:text-base">New tutorials are on the way</h3>
+              <p className="mt-1 text-xs text-slate-500 sm:text-sm">Explore the Learning Hub to browse available video resources.</p>
+            </div>
+          )}
+
+          <div className="mt-5 flex justify-center sm:mt-6">
+            <Link to="/learning-hub" className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-200 hover:text-violet-700 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2 sm:text-sm">Explore All Tutorials <ArrowRight size={15} className="transition group-hover:translate-x-0.5"/></Link>
           </div>
         </div>
       </section>
@@ -121,7 +185,6 @@ export default function HomePage() {
           ))}
         </div>
       </section>
-      <LearningCategories />
       <Services />
       <section className="mx-auto max-w-[1360px] px-5 py-12 sm:px-10 sm:py-16">
         <div className="relative overflow-hidden rounded-[30px] border border-slate-200 bg-gradient-to-br from-white via-violet-50/70 to-orange-50/80 p-6 shadow-sm sm:p-10 lg:p-12">
@@ -192,6 +255,50 @@ export default function HomePage() {
               </div>
               <p className="mt-4 border-t border-slate-200 pt-4 text-xs leading-6 text-slate-500">You can start anywhere. If practice exposes a gap, return to a note or an earlier roadmap step; if a concept feels clear, try implementing it independently.</p>
             </div>
+          </div>
+        </div>
+      </section>
+      <section className="mx-auto max-w-[1360px] px-5 pb-14 sm:px-10 sm:pb-20" aria-labelledby="home-faq-heading">
+        <div className="grid gap-8 rounded-[30px] border border-slate-200 bg-gradient-to-br from-white via-white to-violet-50/50 p-5 shadow-[0_20px_60px_-44px_rgba(55,40,100,.4)] sm:gap-10 sm:p-8 lg:grid-cols-[.82fr_1.18fr] lg:gap-12 lg:p-10">
+          <div className="flex flex-col">
+            <span className="inline-flex w-fit rounded-full border border-violet-100 bg-violet-50/70 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.16em] text-violet-700">A GUIDE TO CODEBRICKET</span>
+            <h2 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-slate-950 sm:text-4xl">Learn <span className="text-violet-700">•</span> Practice <span className="text-orange-500">•</span> Build</h2>
+            <p className="mt-4 max-w-md text-sm leading-7 text-slate-600 sm:text-base">Your space to explore programming, strengthen your skills, and turn ideas into real projects.</p>
+            <div className="mt-7 rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50/90 via-white to-orange-50/70 p-4 sm:mt-9 sm:p-5">
+              <p className="text-[10px] font-extrabold uppercase tracking-[.14em] text-violet-700">A flexible way to keep learning</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {["Study materials", "Coding challenges", "Video tutorials", "Real projects"].map((item) => (
+                  <span key={item} className="rounded-full border border-white bg-white/90 px-3 py-2 text-[10px] font-semibold text-slate-700 shadow-sm sm:text-xs">{item}</span>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="min-w-0">
+            <div className="max-w-2xl">
+              <span className="inline-flex rounded-full border border-violet-100 bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.16em] text-violet-700 shadow-sm">GET TO KNOW US</span>
+              <h2 id="home-faq-heading" className="mt-3 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">Frequently Asked Questions</h2>
+              <p className="mt-3 text-sm leading-6 text-slate-600 sm:text-base">Everything you need to know about learning, practicing, and building with Codebricket.</p>
+            </div>
+          <div className="mt-6 space-y-3 sm:mt-7">
+            {faqs.map(([question, answer], index) => {
+              const isOpen = openFaq === index;
+              const questionId = `home-faq-question-${index + 1}`;
+              const answerId = `home-faq-answer-${index + 1}`;
+              return (
+                <article key={question} className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white/90 transition-colors duration-200 hover:border-violet-200">
+                  <h3>
+                    <button id={questionId} type="button" aria-expanded={isOpen} aria-controls={answerId} onClick={() => setOpenFaq(isOpen ? null : index)} className="flex w-full items-center justify-between gap-4 p-4 text-left text-sm font-bold leading-6 text-slate-900 transition-colors hover:text-violet-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-500 sm:px-5 sm:py-4 sm:text-base">
+                      <span>{question}</span>
+                      <span className={"flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-colors " + (isOpen ? "bg-violet-100 text-violet-700" : "bg-slate-50 text-slate-500")} aria-hidden="true">{isOpen ? <Minus size={16}/> : <Plus size={16}/>}</span>
+                    </button>
+                  </h3>
+                  <div id={answerId} role="region" aria-labelledby={questionId} aria-hidden={!isOpen} className={"grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none " + (isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
+                    <div className="min-h-0 overflow-hidden"><p className="px-4 pb-4 pr-12 text-sm leading-6 text-slate-600 sm:px-5 sm:pb-5">{answer}</p></div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
           </div>
         </div>
       </section>

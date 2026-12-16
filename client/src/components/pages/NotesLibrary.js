@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { Link, useParams } from "react-router-dom";
 import Layout from "../Layout/Layout";
 import Seo from "../Seo";
-import { PageHero, SearchBox, Status, panel, Reveal } from "./PageKit";
-import { BookOpen, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { Status, panel, Reveal } from "./PageKit";
+import { BookOpen, ArrowRight, ChevronLeft, ChevronRight, Search, LoaderCircle, NotebookText, Lightbulb, Layers3, X } from "lucide-react";
 const NOTES_PER_PAGE = 9;
 const guidePanel = panel + " min-w-0 !p-4 sm:!p-6";
 export default function NotesLibrary({ categoryOverride } = {}) {
@@ -13,15 +13,26 @@ export default function NotesLibrary({ categoryOverride } = {}) {
   const [notes, setNotes] = useState([]),
     [cats, setCats] = useState([]),
     [query, setQuery] = useState(""),
+    [searchDraft, setSearchDraft] = useState(""),
+    [searchLoading, setSearchLoading] = useState(false),
+    [searchError, setSearchError] = useState(""),
     [page, setPage] = useState(1),
     [error, setError] = useState(""),
     [loading, setLoading] = useState(true);
+  const searchController = useRef(null);
+  const searchInFlight = useRef(false);
   useEffect(() => {
     const c = new AbortController();
+    searchController.current?.abort();
+    searchController.current = null;
+    searchInFlight.current = false;
     setLoading(true);
     setError("");
     setNotes([]);
     setQuery("");
+    setSearchDraft("");
+    setSearchLoading(false);
+    setSearchError("");
     setPage(1);
     Promise.all([
       axios.get("/api/notes", {
@@ -50,34 +61,136 @@ export default function NotesLibrary({ categoryOverride } = {}) {
       .finally(() => {
         if (!c.signal.aborted) setLoading(false);
       });
-    return () => c.abort();
+    return () => {
+      c.abort();
+      searchController.current?.abort();
+    };
   }, [category]);
+  const submitSearch = async (event) => {
+    event.preventDefault();
+    if (searchInFlight.current || loading) return;
+    const term = searchDraft.trim();
+    if (!term) {
+      setQuery("");
+      setSearchError("");
+      setPage(1);
+      return;
+    }
+    if (term === query) {
+      setSearchError("");
+      return;
+    }
+    searchInFlight.current = true;
+    const controller = new AbortController();
+    searchController.current = controller;
+    setSearchLoading(true);
+    setSearchError("");
+    try {
+      const response = category
+        ? (await new Promise((resolve) => window.setTimeout(resolve, 120)), { data: { notes } })
+        : await axios.get("/api/notes", { signal: controller.signal });
+      if (controller.signal.aborted) return;
+      if (!Array.isArray(response.data.notes)) throw new Error("Invalid notes response");
+      setNotes(response.data.notes);
+      setQuery(term);
+      setPage(1);
+    } catch (searchFailure) {
+      if (!controller.signal.aborted) setSearchError("Couldn't search notes right now. Please try again.");
+    } finally {
+      if (!controller.signal.aborted) {
+        searchInFlight.current = false;
+        searchController.current = null;
+        setSearchLoading(false);
+      }
+    }
+  };
+  const clearSearch = () => {
+    if (searchInFlight.current) return;
+    setSearchDraft("");
+    setQuery("");
+    setSearchError("");
+    setPage(1);
+  };
   const filtered = notes.filter((n) =>
     (n.title + " " + n.category + " " + (n.tags || []).join(" ")).toLowerCase().includes(query.toLowerCase()),
   );
   const pageCount = Math.ceil(filtered.length / NOTES_PER_PAGE);
   const visibleNotes = filtered.slice((page - 1) * NOTES_PER_PAGE, page * NOTES_PER_PAGE);
+  const categoryName = category
+    ? cats.find((item) => item.slug === category)?.name || category.replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase())
+    : "";
   return (
     <Layout>
       <Seo title={category ? category.replace(/-/g, " ") + " Study Notes" : "Study Notes"} />
-      <PageHero
-        eyebrow="READ. UNDERSTAND. BUILD."
-        title={category ? category.replace(/-/g, " ") : "Free Programming Notes"}
-        accent={category ? "study notes." : "& Study Materials"}
-        description={category ? "Explore study materials for this topic, then use the examples and explanations to practise at your own pace." : "Codebricket brings together structured programming and technology learning resources for students, beginners and developers. Explore concepts, practical explanations and study materials across software development."}
-      >
-        {category && (
-          <Link to="/categories" className="mt-6 inline-flex items-center gap-2 text-xs font-bold text-violet-600">
-            <ChevronLeft size={16} /> All learning categories
-          </Link>
-        )}
-      </PageHero>
-      <section className="mx-auto max-w-7xl px-5 py-10 sm:px-10">
-        <section aria-labelledby="notes-introduction" className="mb-8 max-w-4xl">
-          <h2 id="notes-introduction" className="text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl">Programming study materials for steady learning</h2>
-          <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-base">Use these coding notes to review programming concepts and practical explanations at your own pace. The library is intended to support learners exploring web development, programming languages and frameworks, databases and backend technologies, DevOps and cloud computing, and modern software development.</p>
+      {category ? (
+        <section className="relative isolate overflow-hidden border-b border-violet-100 bg-gradient-to-br from-orange-50/80 via-white to-violet-100/80 px-4 py-7 sm:px-10 sm:py-10 lg:py-12">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-24 -z-10 h-72 w-72 rounded-full bg-violet-300/25 blur-3xl" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 left-[36%] -z-10 h-64 w-64 rounded-full bg-orange-200/30 blur-3xl" />
+          <div className="mx-auto grid w-full min-w-0 max-w-7xl grid-cols-1 items-center gap-5 sm:gap-7 lg:grid-cols-[1.05fr_.95fr] lg:gap-12">
+            <div className="min-w-0">
+              <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-violet-100 bg-white/85 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[.15em] text-violet-700 shadow-sm sm:text-[11px]">
+                <BookOpen size={14} /> Codebricket learning library
+              </p>
+              <h1 className="max-w-2xl break-words text-[28px] font-extrabold leading-[1.1] tracking-tight text-slate-950 [overflow-wrap:anywhere] sm:text-4xl lg:text-[46px]">
+                {categoryName}
+              </h1>
+              <p className="mt-3 max-w-2xl break-words text-sm leading-6 text-slate-600 sm:mt-4 sm:text-base sm:leading-7">
+                Explore programming notes and learning materials for {categoryName}. Read an explanation, follow the examples, and build your understanding at your own pace.
+              </p>
+              <div className="mt-4 flex flex-col gap-2 min-[420px]:flex-row min-[420px]:flex-wrap sm:mt-5 sm:gap-3">
+                <a href="#notes-list" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-violet-700 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-violet-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-200 min-[420px]:w-auto sm:px-5 sm:text-sm">
+                  Browse study notes <ArrowRight size={15} />
+                </a>
+                <Link to="/categories" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-violet-200 bg-white/80 px-4 py-2.5 text-xs font-bold text-violet-700 transition hover:border-violet-300 hover:bg-white min-[420px]:w-auto sm:px-5 sm:text-sm">
+                  All learning categories
+                </Link>
+              </div>
+            </div>
+            <div aria-label={`${categoryName} study notes preview`} className="relative mx-auto w-full min-w-0 max-w-lg rounded-2xl border border-white/90 bg-white/90 p-3.5 shadow-[0_24px_60px_-36px_rgba(55,40,100,.42)] backdrop-blur-sm sm:rounded-[26px] sm:p-5">
+              <div className="flex min-w-0 items-center justify-between gap-2 border-b border-slate-100 pb-3 sm:gap-3 sm:pb-4">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-violet-100 text-violet-700"><NotebookText size={21} /></span>
+                  <div className="min-w-0"><p className="text-[9px] font-bold uppercase tracking-[.15em] text-violet-700">Selected study topic</p><h2 className="mt-0.5 truncate text-base font-extrabold text-slate-950 sm:text-lg">{categoryName}</h2></div>
+                </div>
+                <span className="shrink-0 rounded-xl bg-orange-50 px-2.5 py-1.5 text-[10px] font-bold text-orange-700">{loading ? "Loading" : `${filtered.length} ${filtered.length === 1 ? "note" : "notes"}`}</span>
+              </div>
+              <div className="mt-3 space-y-2 sm:mt-4 sm:space-y-2.5">
+                {notes.slice(0, 3).map((note, index) => (
+                  <div key={note._id || note.slug} className="flex min-w-0 items-center gap-3 rounded-2xl border border-slate-100 bg-gradient-to-r from-slate-50 to-white p-3">
+                    <span className={"flex h-9 w-9 shrink-0 items-center justify-center rounded-xl " + (index % 2 ? "bg-orange-50 text-orange-600" : "bg-violet-50 text-violet-700")}><BookOpen size={17} /></span>
+                    <span className="min-w-0 flex-1 truncate text-xs font-bold text-slate-800 sm:text-sm">{note.title}</span>
+                    <ArrowRight size={15} className="shrink-0 text-slate-400" />
+                  </div>
+                ))}
+                {loading && <div className="h-[53px] animate-pulse rounded-2xl bg-slate-100" />}
+                {!loading && notes.length === 0 && <div className="rounded-2xl bg-slate-50 p-3 text-xs font-medium text-slate-500">Study notes for this topic will appear below.</div>}
+              </div>
+              <p className="mt-4 flex items-center gap-2 border-t border-slate-100 pt-3 text-[10px] font-medium text-slate-500 sm:text-[11px]">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" /> Use the search below to find a note in this topic.
+              </p>
+            </div>
+          </div>
         </section>
-        <div className="mb-6 flex flex-wrap gap-2">
+      ) : (
+        <section className="relative overflow-hidden border-b border-violet-100 bg-gradient-to-br from-orange-50/70 via-white to-violet-100/70 px-5 py-9 sm:px-10 sm:py-12 lg:py-14">
+          <div className="mx-auto grid max-w-7xl items-center gap-7 lg:grid-cols-[1.05fr_.95fr] lg:gap-12">
+            <div className="min-w-0">
+              <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-violet-100 px-4 py-2 text-[10px] font-bold tracking-[.15em] text-violet-700 sm:text-xs"><BookOpen size={14}/> CODEBRICKET LEARNING NOTES</p>
+              <h1 className="max-w-3xl text-3xl font-extrabold leading-tight tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">Programming Notes for <span className="bg-gradient-to-r from-orange-500 via-pink-500 to-violet-600 bg-clip-text text-transparent">Clearer Learning</span></h1>
+              <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">Explore practical explanations and study notes across programming and technology. Use them to revisit concepts, follow examples and build a stronger foundation at your own pace. Read an idea, try it in code, and return to topics you want to understand more deeply.</p>
+              <a href="#notes-list" className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-violet-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-200">Browse all notes <ArrowRight size={16}/></a>
+            </div>
+            <div className="min-w-0 rounded-[26px] border border-violet-100 bg-white/90 p-4 shadow-[0_20px_55px_-32px_rgba(55,40,100,.4)] sm:p-5">
+              <div className="flex items-center gap-3 border-b border-slate-100 pb-4"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-violet-700"><NotebookText size={20}/></span><div><p className="text-[10px] font-bold uppercase tracking-[.15em] text-violet-700">A simple way to study</p><h2 className="mt-0.5 text-base font-extrabold text-slate-950 sm:text-lg">Read, connect, practise</h2></div></div>
+              <div className="mt-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
+                {[[BookOpen,"Explore a concept","Start with a topic or question you want to understand."],[Lightbulb,"Follow an example","Notice how the explanation connects an idea to its use."],[Layers3,"Build on what you know","Try the concept yourself and revisit it when useful."]].map(([StepIcon,title,copy],index)=><div key={title} className="flex min-w-0 items-start gap-3 rounded-2xl bg-slate-50 p-3 sm:p-3.5"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-violet-700 shadow-sm"><StepIcon size={16}/></span><div className="min-w-0"><p className="text-[9px] font-extrabold uppercase tracking-wider text-orange-600">STEP 0{index+1}</p><h3 className="mt-0.5 text-xs font-bold text-slate-900 sm:text-sm">{title}</h3><p className="mt-1 text-[11px] leading-5 text-slate-600 sm:text-xs">{copy}</p></div></div>)}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+      <section id="notes-list" className="mx-auto max-w-7xl px-5 py-8 sm:px-10 sm:py-10">
+        {!category && <div className="mb-6 flex flex-wrap gap-2">
           <Link
             className={
               "rounded-full px-4 py-2 text-xs font-bold " +
@@ -101,27 +214,35 @@ export default function NotesLibrary({ categoryOverride } = {}) {
               {c.name}
             </Link>
           ))}
-        </div>
-        <div className="mb-6 rounded-2xl border border-slate-100 bg-slate-50/70 p-4 sm:p-5">
+        </div>}
+        <div className={"mb-6 rounded-2xl border border-slate-100 bg-slate-50/70 p-4 sm:p-5 " + (category ? "hidden" : "hidden sm:block")}>
           <h2 className="text-base font-bold text-slate-900">Explore technology categories</h2>
           <p className="mt-2 text-sm leading-6 text-slate-600">Choose a category above to browse its available notes, or use search to find a topic across the current list. Categories shown here come from the learning library.</p>
           {cats.length > 0 && <p className="mt-2 text-xs leading-5 text-slate-500">Available topics include {cats.map((c) => c.name).join(", ")}.</p>}
         </div>
-        <SearchBox
-          value={query}
-          onChange={(e) => { setQuery(e.target.value); setPage(1); }}
-          placeholder="Search study notes"
-          label="Search study notes"
-        />
-        <section className="mt-7 overflow-hidden rounded-[26px] border border-slate-200 bg-white shadow-[0_16px_45px_-32px_rgba(30,41,59,.35)]">
-          <div className="grid lg:grid-cols-[.8fr_1.2fr]">
-            <div className="relative overflow-hidden bg-gradient-to-br from-violet-700 via-violet-600 to-indigo-700 p-6 text-white sm:p-8"><div aria-hidden="true" className="absolute -right-8 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl"/><div className="relative"><span className="inline-flex rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[.16em]">{category ? category.replace(/-/g, " ") : "The Codebricket notes desk"}</span><h2 className="mt-4 text-2xl font-extrabold tracking-tight">Study one idea at a time.</h2><p className="mt-3 text-sm leading-7 text-violet-100">Browse by category when you have a subject in mind, or search for a specific term. Each note is a starting point for your own examples and questions.</p><div className="mt-6 flex flex-wrap gap-2"><span className="rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs font-semibold">{loading ? "Loading notes" : `${filtered.length} ${filtered.length === 1 ? "note" : "notes"}${query ? " found" : " available"}`}</span>{pageCount > 1 && <span className="rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs">Page {page} of {pageCount}</span>}</div></div></div>
-            <div className="grid gap-3 p-5 sm:grid-cols-3 sm:p-6">{[["Find the concept","Search by a note title or category. Narrow the list first when you are revising a particular subject."],["Read for the example","Look for the point where an explanation becomes concrete. Predict what will happen before reading the next step."],["Write a recall prompt","Turn a heading or tag into a question. Answer it later without reopening the explanation." ]].map(([title,text], index)=><article key={title} className="rounded-2xl border border-slate-100 bg-gradient-to-br from-slate-50 to-white p-4"><span className="text-[10px] font-extrabold text-orange-500">0{index+1}</span><h3 className="mt-2 text-sm font-bold text-slate-900">{title}</h3><p className="mt-2 text-xs leading-5 text-slate-600">{text}</p></article>)}</div>
-          </div>
-        </section>
+        {category ? (
+          <form onSubmit={submitSearch} className="mb-5 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:mb-6 sm:p-4">
+            <label htmlFor="category-notes-search" className="mb-2 block text-xs font-bold text-slate-700">Search notes in this topic</label>
+            <div className="flex min-w-0 items-center gap-2">
+              <input id="category-notes-search" type="search" value={searchDraft} onChange={(event) => setSearchDraft(event.target.value)} placeholder="Search study notes" className="min-h-11 w-full min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-50 sm:text-sm" />
+              <button type="submit" aria-label={searchLoading ? "Searching notes" : "Search notes"} disabled={searchLoading || loading} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-700 text-white transition hover:bg-violet-800 disabled:cursor-wait disabled:opacity-60">{searchLoading ? <LoaderCircle size={17} className="animate-spin" /> : <Search size={17} />}</button>
+              {(searchDraft || query) && <button type="button" onClick={clearSearch} aria-label="Clear notes search" title="Clear search" disabled={searchLoading} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-violet-300 hover:text-violet-700 disabled:opacity-50"><X size={17} /></button>}
+            </div>
+            {searchError && <p role="alert" className="mt-2 text-xs font-medium text-red-600">{searchError}</p>}
+          </form>
+        ) : (
+          <form onSubmit={submitSearch} className="mb-5 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:mb-6 sm:p-4">
+            <label htmlFor="notes-search" className="mb-2 block text-xs font-bold text-slate-700">Search the notes library</label>
+            <div className="flex min-w-0 flex-row items-center gap-2">
+              <div className="relative min-w-0 flex-1"><input id="notes-search" type="search" value={searchDraft} onChange={(event)=>setSearchDraft(event.target.value)} placeholder="Search title, topic or keyword" className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 py-3 pl-3 pr-2 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-50 sm:pr-3 sm:text-sm"/></div>
+              <div className="flex shrink-0 gap-2"><button type="submit" aria-label={searchLoading ? "Searching notes" : "Search notes"} title={searchLoading ? "Searching notes" : "Search notes"} disabled={searchLoading || loading} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-700 text-white transition hover:bg-violet-800 disabled:cursor-wait disabled:opacity-60">{searchLoading ? <LoaderCircle size={17} className="animate-spin"/> : <Search size={17}/>}</button><button type="button" onClick={clearSearch} aria-label="Clear search" title="Clear search" disabled={searchLoading} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-violet-300 hover:text-violet-700 disabled:opacity-50"><X size={17}/></button></div>
+            </div>
+            {searchError && <p role="alert" className="mt-2 text-xs font-medium text-red-600">{searchError}</p>}
+          </form>
+        )}
         <div className="mt-8">
-          <Status loading={loading} error={error} empty={!filtered.length} />
-          {!loading && !error && (
+          {searchLoading ? <div role="status" className="rounded-2xl border border-violet-100 bg-violet-50/60 p-6 text-center text-sm font-semibold text-violet-700"><LoaderCircle className="mx-auto mb-2 animate-spin" size={22}/>Searching the notes library…</div> : <Status loading={loading} error={error} empty={!filtered.length && !query} />}
+          {!loading && !error && !searchLoading && filtered.length > 0 && (
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5">
               {visibleNotes.map((n) => (
                 <Reveal key={n._id}>
@@ -150,6 +271,7 @@ export default function NotesLibrary({ categoryOverride } = {}) {
               ))}
             </div>
           )}
+          {!loading && !error && !searchLoading && !filtered.length && query && <div className="rounded-2xl border border-slate-200 bg-white px-5 py-9 text-center shadow-sm"><span className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-violet-700"><Search size={19}/></span><h2 className="mt-3 text-base font-bold text-slate-900">No notes found for “{query}”</h2><p className="mt-1 text-sm text-slate-600">Try another title, topic or keyword, or clear the search to browse all notes.</p><button type="button" onClick={clearSearch} className="mt-4 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-violet-700 px-4 py-2 text-xs font-bold text-white transition hover:bg-violet-800"><ArrowRight size={14} className="rotate-180"/>Show all notes</button></div>}
         </div>
         {!loading && !error && pageCount > 1 && (
           <nav aria-label="Study notes pages" className="mt-9 flex flex-wrap items-center justify-center gap-2">

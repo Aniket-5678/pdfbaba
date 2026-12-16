@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { Link, useParams } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
@@ -8,6 +8,8 @@ import {
   GraduationCap,
   Laptop,
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import NotesLibrary from "./NotesLibrary";
 import { Status } from "./PageKit";
@@ -97,11 +99,13 @@ const ink = {
   blue: "text-blue-600 bg-blue-100",
   emerald: "text-emerald-600 bg-emerald-100",
 };
-export default function LearningCategories({ standalone = false }) {
+export default function LearningCategories({ standalone = false, homePage = false }) {
   const reduced = useReducedMotion();
+  const categorySliderRef = useRef(null);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [page, setPage] = useState(1);
   useEffect(() => {
     const controller = new AbortController();
     axios.get("/api/v1/category/get-category", { signal: controller.signal })
@@ -120,6 +124,7 @@ export default function LearningCategories({ standalone = false }) {
           return {
             slug: item.slug,
             title: item.name,
+            categoryDescription: item.description || "",
             description: style?.description || "Explore study notes and practical explanations for this topic.",
             icon: style?.icon || BookOpen,
             color: style?.color || Object.keys(palettes)[index % 4],
@@ -135,7 +140,216 @@ export default function LearningCategories({ standalone = false }) {
       });
     return () => controller.abort();
   }, []);
+  useEffect(() => {
+    setPage(1);
+  }, [categories.length]);
+  const pageCount = Math.ceil(categories.length / 6);
+  const visibleCategories = standalone
+    ? categories.slice((page - 1) * 6, page * 6)
+    : categories;
   const Heading = standalone ? "h1" : "h2";
+  if (standalone) {
+    return (
+      <section
+        id="learning"
+        className="relative isolate overflow-hidden bg-gradient-to-br from-orange-50/70 via-white to-violet-50/80 px-4 py-8 sm:px-8 sm:py-11 lg:px-10 lg:py-12"
+      >
+        <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 -z-10 h-80 w-80 rounded-full bg-violet-200/35 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -left-20 -z-10 h-72 w-72 rounded-full bg-orange-100/55 blur-3xl" />
+        <div className="mx-auto max-w-[1360px]">
+          <div className="grid min-w-0 items-center gap-7 lg:grid-cols-[1.05fr_.95fr] lg:gap-12">
+            <div className="min-w-0">
+              <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-violet-100 bg-white/85 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[.15em] text-violet-700 shadow-sm sm:mb-4 sm:text-[11px]">
+                <BookOpen size={14} /> Codebricket learning library
+              </p>
+              <Heading className="max-w-2xl break-words text-[30px] font-extrabold leading-[1.1] tracking-tight text-slate-950 sm:text-4xl lg:text-[46px]">
+                Explore <span className="bg-gradient-to-r from-violet-600 via-violet-600 to-orange-500 bg-clip-text text-transparent">Learning Categories</span>
+              </Heading>
+              <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:mt-4 sm:text-base sm:leading-7">
+                Discover learning resources, programming topics, and technologies to build your skills and grow your knowledge.
+              </p>
+              <a href="#category-cards" className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-violet-800 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-200 min-[420px]:w-auto sm:text-sm">
+                Browse categories <ArrowRight size={16} />
+              </a>
+            </div>
+
+            <div aria-label="Learning category preview" className="mx-auto w-full min-w-0 max-w-xl rounded-2xl border border-white/90 bg-white/90 p-3.5 shadow-[0_22px_55px_-36px_rgba(55,40,100,.4)] backdrop-blur-sm sm:rounded-[26px] sm:p-5">
+              <div className="flex min-w-0 items-center justify-between gap-3 border-b border-slate-100 pb-3 sm:pb-4">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-700 sm:h-11 sm:w-11"><Laptop size={20} /></span>
+                  <div className="min-w-0">
+                    <p className="text-[9px] font-bold uppercase tracking-[.15em] text-violet-700">Learning library</p>
+                    <h2 className="mt-0.5 truncate text-sm font-extrabold text-slate-950 sm:text-base">Choose a topic to explore</h2>
+                  </div>
+                </div>
+                <span className="shrink-0 rounded-xl bg-orange-50 px-2.5 py-1.5 text-[10px] font-bold text-orange-700">{categories.length} topics</span>
+              </div>
+              <div className="mt-3 space-y-2 sm:mt-4 sm:space-y-2.5">
+                {categories.slice(0, 3).map(({ slug, title, icon: Icon, color }) => (
+                  <Link key={slug} to={"/notes-category/" + encodeURIComponent(slug)} className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-100 bg-gradient-to-r from-slate-50 to-white p-2.5 transition hover:border-violet-200 hover:shadow-sm sm:rounded-2xl sm:p-3">
+                    <span className={"flex h-8 w-8 shrink-0 items-center justify-center rounded-lg sm:h-9 sm:w-9 " + ink[color]}><Icon size={16} /></span>
+                    <span className="min-w-0 flex-1 truncate text-xs font-bold text-slate-800 sm:text-sm">{title}</span>
+                    <ArrowRight size={15} className="shrink-0 text-slate-400" />
+                  </Link>
+                ))}
+                {loading && <div className="h-12 animate-pulse rounded-xl bg-slate-100" />}
+                {!loading && !error && categories.length === 0 && <p className="rounded-xl bg-slate-50 p-3 text-xs text-slate-500">Learning topics will appear here.</p>}
+              </div>
+              <p className="mt-3 border-t border-slate-100 pt-3 text-[10px] font-medium text-slate-500 sm:mt-4 sm:text-[11px]">
+                Browse a subject, open its notes, and learn at your own pace.
+              </p>
+            </div>
+          </div>
+
+          <section id="category-cards" className="mt-9 scroll-mt-5 sm:mt-11" aria-labelledby="category-cards-heading">
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-3 sm:mb-5">
+              <div>
+                <p className="mb-1 text-[10px] font-bold uppercase tracking-[.15em] text-violet-700">Browse by technology</p>
+                <h2 id="category-cards-heading" className="text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl">Find a topic to study</h2>
+              </div>
+              {!loading && !error && <span className="rounded-full border border-slate-200 bg-white/90 px-3 py-1.5 text-[10px] font-semibold text-slate-500">{categories.length} {categories.length === 1 ? "category" : "categories"}</span>}
+            </div>
+
+            <div className="mb-4">
+              <Status loading={loading} error={error} empty={!categories.length} />
+            </div>
+
+            {!loading && !error && categories.length > 0 && (
+              <>
+                <div className="grid grid-cols-2 items-stretch gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4">
+                  {visibleCategories.map(({ slug, title, description, icon: Icon, color }, index) => (
+                    <motion.div
+                      key={slug}
+                      className="min-w-0"
+                      initial={reduced ? false : { opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.24, delay: index * 0.035 }}
+                    >
+                      <Link
+                        to={"/notes-category/" + encodeURIComponent(slug)}
+                        className={"group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border bg-gradient-to-br p-3.5 shadow-[0_12px_32px_-26px_rgba(35,50,90,.32)] transition duration-200 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 sm:rounded-3xl sm:p-5 " + palettes[color]}
+                      >
+                        <span className={"mb-2.5 inline-flex w-fit rounded-xl p-2 sm:mb-3 sm:p-2.5 " + ink[color]}>
+                          <Icon size={19} className="h-[19px] w-[19px] sm:h-[22px] sm:w-[22px]" />
+                        </span>
+                        <h3 className="min-h-[30px] break-words text-[13px] font-bold leading-[1.15] tracking-tight text-slate-950 sm:min-h-0 sm:text-base sm:leading-snug">
+                          {title}
+                        </h3>
+                        <p className="mt-1.5 line-clamp-2 min-h-8 break-words text-[10px] leading-4 text-slate-600 sm:mt-2 sm:min-h-10 sm:text-xs sm:leading-5">
+                          {description}
+                        </p>
+                        <span className="mt-auto flex min-w-0 items-center justify-between gap-1 pt-3 sm:pt-4">
+                          <span className="min-w-0 break-words text-[10px] font-semibold leading-tight text-slate-500 sm:text-[11px]">Explore study notes</span>
+                          <span className={"grid h-8 w-8 shrink-0 place-items-center rounded-full transition group-hover:translate-x-0.5 sm:h-9 sm:w-9 " + ink[color]}><ArrowRight size={15} /></span>
+                        </span>
+                      </Link>
+                    </motion.div>
+                  ))}
+                </div>
+
+                {pageCount > 1 && (
+                  <nav aria-label="Category pages" className="mt-6 flex flex-wrap items-center justify-center gap-2 sm:mt-8">
+                    <button type="button" aria-label="Previous page" onClick={() => setPage((current) => Math.max(1, current - 1))} disabled={page === 1} className="inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-violet-200 hover:text-violet-700 disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-11">
+                      <ArrowRight size={15} className="rotate-180" /><span className="hidden min-[380px]:inline">Previous</span>
+                    </button>
+                    {Array.from({ length: pageCount }, (_, index) => index + 1).map((pageNumber) => (
+                      <button key={pageNumber} type="button" aria-label={`Page ${pageNumber}`} aria-current={page === pageNumber ? "page" : undefined} onClick={() => setPage(pageNumber)} className={"min-h-10 min-w-10 rounded-xl border px-3 text-xs font-bold transition sm:min-h-11 " + (page === pageNumber ? "border-violet-700 bg-violet-700 text-white shadow-sm shadow-violet-900/15" : "border-slate-200 bg-white text-slate-600 hover:border-violet-200 hover:text-violet-700")}>
+                        {pageNumber}
+                      </button>
+                    ))}
+                    <button type="button" aria-label="Next page" onClick={() => setPage((current) => Math.min(pageCount, current + 1))} disabled={page === pageCount} className="inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-violet-200 hover:text-violet-700 disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-11">
+                      <span className="hidden min-[380px]:inline">Next</span><ArrowRight size={15} />
+                    </button>
+                  </nav>
+                )}
+              </>
+            )}
+          </section>
+        </div>
+      </section>
+    );
+  }
+  if (homePage) {
+    return (
+      <section
+        id="learning"
+        className="relative isolate overflow-hidden bg-gradient-to-br from-slate-50 via-white to-violet-50/70 px-5 py-10 sm:px-10 sm:py-14"
+      >
+        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 -z-10 h-80 w-80 rounded-full bg-violet-200/35 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -left-24 -z-10 h-80 w-80 rounded-full bg-orange-100/50 blur-3xl" />
+        <div className="mx-auto max-w-[1360px]">
+          <header className="mb-6 flex items-end justify-between gap-5 sm:mb-8">
+            <div className="max-w-3xl text-left">
+              <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-violet-100 bg-white/85 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[.16em] text-violet-700 shadow-sm sm:text-[11px]">
+                <BookOpen size={14} /> EXPLORE &amp; LEARN
+              </p>
+              <Heading className="text-[27px] font-extrabold leading-tight tracking-tight text-slate-950 sm:text-4xl lg:text-[42px]">
+                Explore <span className="bg-gradient-to-r from-violet-600 to-orange-500 bg-clip-text text-transparent">Learning Categories</span>
+              </Heading>
+              <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base sm:leading-7">
+                Discover programming languages, technologies, and development topics. Find the right learning resources and start building your skills.
+              </p>
+            </div>
+            {!loading && !error && categories.length > 4 && (
+              <div className="hidden shrink-0 gap-2 lg:flex">
+                <button type="button" aria-label="Previous categories" onClick={() => categorySliderRef.current?.scrollBy({ left: -360, behavior: "smooth" })} className="grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-violet-200 hover:text-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
+                  <ChevronLeft size={18} />
+                </button>
+                <button type="button" aria-label="Next categories" onClick={() => categorySliderRef.current?.scrollBy({ left: 360, behavior: "smooth" })} className="grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-violet-200 hover:text-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
+                  <ChevronRight size={18} />
+                </button>
+              </div>
+            )}
+          </header>
+
+          {loading ? (
+            <div className="flex min-w-0 snap-x gap-3 overflow-hidden sm:gap-4" aria-label="Loading categories" aria-busy="true">
+              {[0, 1, 2, 3].map((item) => (
+                <div key={item} className="h-[172px] w-[82%] shrink-0 animate-pulse rounded-2xl border border-slate-100 bg-white/80 p-4 sm:h-[190px] sm:w-[47%] sm:rounded-3xl md:w-[31%] lg:w-[23%]">
+                  <div className="mb-4 h-10 w-10 rounded-xl bg-slate-100" />
+                  <div className="h-4 w-3/4 rounded bg-slate-100" />
+                  <div className="mt-3 h-3 w-full rounded bg-slate-100" />
+                  <div className="mt-2 h-3 w-2/3 rounded bg-slate-100" />
+                </div>
+              ))}
+            </div>
+          ) : error || categories.length === 0 ? (
+            <div className="rounded-2xl border border-slate-200 bg-white/85 px-5 py-7 text-sm text-slate-600 shadow-sm">
+              <Status loading={false} error={error} empty={!categories.length} />
+            </div>
+          ) : (
+            <div ref={categorySliderRef} role="region" aria-label="Learning categories" className="flex min-w-0 snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-4">
+              {categories.map(({ slug, title, categoryDescription, icon: Icon, color }) => (
+                <Link
+                  key={slug}
+                  to={"/notes-category/" + encodeURIComponent(slug)}
+                  className={"group flex h-[172px] min-w-0 w-[82%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border bg-gradient-to-br p-4 shadow-[0_12px_32px_-26px_rgba(35,50,90,.38)] transition duration-200 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 sm:h-[190px] sm:w-[47%] sm:rounded-3xl sm:p-5 md:w-[31%] lg:w-[23%] " + palettes[color]}
+                >
+                  <span className={"mb-3 inline-flex w-fit rounded-xl p-2 sm:mb-4 sm:p-2.5 " + ink[color]}>
+                    <Icon size={19} className="h-[19px] w-[19px] sm:h-[22px] sm:w-[22px]" />
+                  </span>
+                  <h3 className="line-clamp-2 break-words text-[14px] font-bold leading-tight tracking-tight text-slate-950 sm:text-base">
+                    {title}
+                  </h3>
+                  {categoryDescription && (
+                    <p className="mt-1.5 line-clamp-2 break-words text-[11px] leading-4 text-slate-600 sm:text-xs sm:leading-5">
+                      {categoryDescription}
+                    </p>
+                  )}
+                  <span className="mt-auto flex min-w-0 items-center justify-between gap-2 pt-3">
+                    <span className="text-[10px] font-semibold leading-tight text-slate-500 sm:text-[11px]">Explore category</span>
+                    <span className={"grid h-8 w-8 shrink-0 place-items-center rounded-full transition group-hover:translate-x-0.5 sm:h-9 sm:w-9 " + ink[color]}>
+                      <ArrowRight size={15} />
+                    </span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  }
   return (
     <section
       id="learning"

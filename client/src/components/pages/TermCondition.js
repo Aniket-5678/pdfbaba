@@ -148,7 +148,7 @@ const TermCondition = () => {
       paragraphs: [
         "If you have questions, concerns, or requests regarding these Terms and Conditions, you can contact us through the following email address:",
       ],
-      email: "pdfbaba07@gmail.com",
+      email: "codebricket@gmail.com",
       location: "Mumbai, Maharashtra, India",
     },
   ];

@@ -521,7 +521,7 @@ const PrivacyPolicy = () => {
                           </p>
 
                           <p className="mt-1 text-sm font-medium">
-                            pdfbaba07@gmail.com
+                            codebricket@gmail.com
                           </p>
                         </div>
 

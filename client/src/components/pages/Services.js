@@ -121,6 +121,15 @@ export default function Services({ catalog = false }) {
               and launch faster. High-quality code, modern UI, and responsive
               designs.
             </p>
+            <p className="mt-3 text-xs font-semibold leading-relaxed text-violet-700 sm:text-sm">
+              Premium source code for modern web development.
+            </p>
+            <Link
+              to="/coding-practice"
+              className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-700 to-indigo-700 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-violet-200/70 transition hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
+            >
+              Start Coding <ArrowRight size={17} />
+            </Link>
           </div>
           <div className="grid grid-cols-2 gap-5 sm:grid-cols-4 xl:max-w-[560px]">
             {[

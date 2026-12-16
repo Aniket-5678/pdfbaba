@@ -66,18 +66,14 @@ export default function Navbar() {
   return (
     <header className="relative z-40 border-b border-slate-100 bg-white/95">
       <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-5 py-3 text-[11px] font-medium text-indigo-950 sm:px-10">
-        <div className="flex min-w-0 flex-1 items-center justify-center gap-5 rounded-full border border-violet-100 bg-violet-50/50 px-4 py-2">
-          <span>
-            Launch <strong>Faster</strong>
+        <div className="flex min-w-0 flex-1 items-center justify-center gap-1 rounded-full border border-violet-100 bg-violet-50/50 px-2 py-2 sm:gap-5 sm:px-4">
+          <Sparkles size={12} className="shrink-0 text-violet-600" />
+          <span className="whitespace-nowrap">Learn • Practice •</span>
+          <span className="whitespace-nowrap rounded-full bg-violet-600 px-3 py-1 text-white">
+            Explore
           </span>
-          <Sparkles size={12} className="text-violet-600" />
-          <span className="hidden sm:block">Modern Source Code</span>
-          <span className="rounded-full bg-violet-600 px-3 py-1 text-white">
-            Real Projects
-          </span>
-          <span className="hidden md:block">Learn & Build</span>
-          <Sparkles size={12} className="hidden text-violet-500 md:block" />
-          <span className="hidden lg:block">Grow Your Skills</span>
+          <span className="whitespace-nowrap">• Build • Grow</span>
+          <Sparkles size={12} className="shrink-0 text-violet-500" />
         </div>
         <span className="hidden items-center gap-2 whitespace-nowrap lg:flex">
           <Sparkles size={16} className="text-orange-500" />
