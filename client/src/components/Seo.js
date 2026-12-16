@@ -16,8 +16,8 @@ const pages = {
     "Explore domain name ideas for your next project on Codebricket.",
   ],
   "/": [
-    "Coding Practice, Website Builder & Projects",
-    "Build websites with Codebricket Studio, practise programming challenges, follow developer roadmaps, take quizzes and explore source code projects and study notes.",
+    "Codebricket – Learn Programming, Practice Coding & Build Projects",
+    "Explore free programming notes, coding practice, quizzes, YouTube tutorials, exam roadmaps, developer resources, and ready-to-use website projects on Codebricket.",
   ],
   "/service": [
     "Ready-Made Website Projects & Source Code",
@@ -80,7 +80,7 @@ export default function Seo({ title, description, product }) {
         ? "Learning Roadmap"
         : "Codebricket";
   const pageTitle = title || known?.[0] || label;
-  const finalTitle = pageTitle + " | Codebricket";
+  const finalTitle = pathname === "/" ? pageTitle : pageTitle + " | Codebricket";
   const summary =
     description ||
     known?.[1] ||
