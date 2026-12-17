@@ -45,9 +45,9 @@ const learningTools = [
     iconStyle: "bg-blue-50 text-blue-700",
   },
   {
-    title: "Exam Roadmap",
+    title: "Roadmap",
     description: "Explore structured roadmaps for exam preparation.",
-    to: "/exam-roadmap",
+    to: "/roadmap",
     icon: Route,
     iconStyle: "bg-orange-50 text-orange-700",
   },

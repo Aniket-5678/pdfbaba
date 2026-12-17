@@ -87,7 +87,7 @@ export default function LearningCatalog({ quiz = false }) {
       ) : (
       <PageHero
         eyebrow={quiz ? "PRACTICE & GROW" : "YOUR LEARNING JOURNEY"}
-        title={quiz ? "Small challenges." : "Explore Exam Preparation"}
+        title={quiz ? "Small challenges." : "Explore Roadmaps"}
         accent={quiz ? "Bigger skills." : "Roadmaps"}
         description={
           quiz
@@ -465,7 +465,7 @@ console.log(selected); // ?`}</code></pre>
           <>
             <section className="mt-6 rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm sm:p-8" aria-labelledby="exam-roadmap-process">
               <span className="text-[10px] font-bold uppercase tracking-[.16em] text-violet-700">A practical preparation process</span>
-              <h2 id="exam-roadmap-process" className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950">How to Prepare Using an Exam Roadmap</h2>
+              <h2 id="exam-roadmap-process" className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950">How to Prepare Using a Roadmap</h2>
               <ol className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {[
                   ["Check eligibility", "Read the current official notification to understand the stated requirements for your chosen examination."],

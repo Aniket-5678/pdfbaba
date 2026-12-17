@@ -2,7 +2,7 @@ import React, { Suspense, lazy } from "react";
 import NotesLibrary, { NoteDetail } from "./components/pages/NotesLibrary";
 import NotesWorkspace from "./components/pages/admin/NotesWorkspace";
 import CreateCategory from "./components/pages/admin/CreateCategory";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import "./App.css";
 import Seo from "./components/Seo";
 import LearningCategories, {
@@ -96,7 +96,8 @@ function App() {
             <Route index element={<CodingPractice />} />
           </Route>
           <Route path="/play/:id" element={<PlayQuiz />} />
-          <Route path="/exam-roadmap" element={<Roadmap />} />
+          <Route path="/roadmap" element={<Roadmap />} />
+          <Route path="/exam-roadmap" element={<Navigate to="/roadmap" replace />} />
           <Route path="/roadmap/:id" element={<RoadmapDetail />} />
           <Route path="/domain-suggestor" element={<DomainSearch />} />
           <Route path="/service/:id" element={<ServiceDetails />} />

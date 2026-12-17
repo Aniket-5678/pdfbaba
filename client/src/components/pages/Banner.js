@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
-  Play,
   Code2,
   Box,
   GraduationCap,
@@ -55,19 +54,19 @@ export default function Banner() {
           <div className="mt-7 flex flex-wrap gap-4">
             <Link
               to="/notes"
-              className="group inline-flex items-center gap-3 rounded-2xl border border-violet-500 bg-gradient-to-br from-violet-700 via-violet-700 to-indigo-700 px-6 py-4 text-sm font-bold text-white shadow-xl shadow-violet-200/70 transition duration-200 hover:-translate-y-1 hover:shadow-2xl hover:shadow-violet-300/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2"
+              className="group inline-flex min-h-12 items-center gap-2 rounded-xl border border-slate-800 bg-slate-900 px-4 py-2.5 text-[13px] font-semibold text-white shadow-md shadow-slate-900/15 transition duration-200 hover:-translate-y-0.5 hover:bg-slate-800 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/15 shadow-inner">
-                <BookOpen size={18} />
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10">
+                <BookOpen size={16} />
               </span>
-              Explore Learning
-              <ArrowRight size={18} className="transition group-hover:translate-x-1" />
+              Explore Notes
+              <ArrowRight size={15} className="transition group-hover:translate-x-0.5" />
             </Link>
             <Link
               to="/service"
-              className="inline-flex items-center gap-4 rounded-2xl bg-gradient-to-r from-orange-500 to-pink-500 px-7 py-4 text-sm font-bold text-white shadow-xl shadow-orange-200/50 transition hover:-translate-y-1"
+              className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-orange-600 bg-orange-600 px-4 py-2.5 text-[13px] font-semibold text-white shadow-md shadow-orange-900/15 transition hover:-translate-y-0.5 hover:bg-orange-700 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2"
             >
-              Explore Website Source Code <ArrowRight size={20} />
+              Explore Website Source Code <ArrowRight size={15} />
             </Link>
             <Link
               to="/builder"
@@ -93,15 +92,18 @@ export default function Banner() {
               YouTube Tutorials
               <ArrowRight size={17} className="text-red-600 transition group-hover:translate-x-1" />
             </Link>
-            <a
-              href="#projects"
-              className="inline-flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-6 py-4 text-sm font-bold text-slate-950 transition hover:bg-violet-50"
+            <Link
+              to="/roadmap"
+              className="inline-flex items-center gap-3 rounded-2xl border border-violet-200 bg-white px-6 py-4 text-sm font-bold text-violet-800 transition hover:-translate-y-1 hover:bg-violet-50"
             >
-              <span className="rounded-full bg-orange-500 p-1 text-white">
-                <Play size={14} fill="currentColor" />
-              </span>
-              Preview Projects
-            </a>
+              <Route size={18} /> Roadmaps <ArrowRight size={17} />
+            </Link>
+            <Link
+              to="/practice-quiz"
+              className="inline-flex items-center gap-3 rounded-2xl border border-orange-200 bg-white px-6 py-4 text-sm font-bold text-orange-800 transition hover:-translate-y-1 hover:bg-orange-50"
+            >
+              <CircleHelp size={18} /> Quizzes <ArrowRight size={17} />
+            </Link>
           </div>
           <div className="mt-7 flex items-center gap-4">
             <div className="flex -space-x-2">
@@ -165,7 +167,7 @@ export default function Banner() {
               </div>
               <div className="mt-2 grid grid-cols-3 gap-2 sm:mt-3 sm:gap-3">
                 {[
-                  [Route, "Exam Roadmap", "Structured Learning Paths", "text-violet-600 bg-violet-50"],
+                  [Route, "Roadmap", "Structured Learning Paths", "text-violet-600 bg-violet-50"],
                   [FolderCode, "Website Projects", "Build Real Projects", "text-orange-600 bg-orange-50"],
                   [LibraryBig, "Developer Resources", "Tools & Learning Resources", "text-blue-600 bg-blue-50"],
                 ].map(([Icon, title, detail, color]) => (

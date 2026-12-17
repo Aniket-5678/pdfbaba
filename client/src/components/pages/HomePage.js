@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import axios from "axios";
 import Layout from "../Layout/Layout";
 import Banner from "./Banner";
@@ -22,6 +22,7 @@ import {
   Minus,
 } from "lucide-react";
 import { FaReact, FaNodeJs } from "react-icons/fa";
+const HomepageResourceSection = lazy(() => import("./HomepageResourceSection"));
 export default function HomePage() {
   const [openFaq, setOpenFaq] = useState(null);
   const [tutorials, setTutorials] = useState([]);
@@ -36,7 +37,7 @@ export default function HomePage() {
     ["What is the Learning Hub?", "The Learning Hub helps users discover useful YouTube tutorials and programming learning channels. It includes resources for understanding development concepts and finding guidance for common coding errors."],
     ["Can I practice programming on Codebricket?", "Yes. Explore Coding Practice to work on programming challenges, improve problem-solving abilities, and strengthen your understanding through practical exercises."],
     ["What is the purpose of Practice Quiz?", "Practice Quiz allows learners to test their understanding of available topics through interactive quizzes and identify areas where they can improve."],
-    ["What is the Exam Roadmap section?", "Exam Roadmap provides structured learning guidance and available preparation resources to help users understand what to study and how to organize their preparation."],
+    ["What is the Roadmap section?", "Roadmap provides structured learning guidance and available preparation resources to help users understand what to study and how to organize their preparation."],
     ["Can I explore real-world website projects?", "Yes. The Website Projects section showcases available ready-to-use website projects and source code. Explore project details and technologies before choosing a project."],
     ["How should I get started with Codebricket?", "Start with a programming topic that interests you. Explore its notes, discover relevant tutorials, practice coding challenges, test your knowledge with quizzes, and gradually work on projects."],
   ];
@@ -128,6 +129,12 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      <Suspense fallback={<div className="h-56" aria-hidden="true" />}>
+        <HomepageResourceSection kind="quiz" />
+      </Suspense>
+      <Suspense fallback={<div className="h-56" aria-hidden="true" />}>
+        <HomepageResourceSection kind="roadmap" />
+      </Suspense>
       <CodingPracticeSection />
       <WebsiteBuilderSection />
       <section className="mx-auto max-w-[1360px] border-t border-slate-100 px-5 py-9 sm:px-10">
@@ -209,7 +216,7 @@ export default function HomePage() {
             </div>
             <p className="mt-6 max-w-4xl text-xs leading-6 text-slate-500">A useful routine is simple: learn one idea, practise it without copying, then apply it in a small project. Return to earlier material when a new step raises a question—that is part of building a durable foundation.</p>
             <nav aria-label="Explore Codebricket learning and website tools" className="mt-6 flex flex-wrap gap-2 border-t border-slate-200/80 pt-5">
-              {[["Developer roadmaps","/exam-roadmap"],["Programming quizzes","/practice-quiz"],["Online coding practice","/coding-practice"],["Website builder","/builder"]].map(([label,to])=><Link key={to} to={to} className="inline-flex items-center gap-2 rounded-full border border-white bg-white/90 px-4 py-2.5 text-[11px] font-bold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-200 hover:text-violet-700">{label}<ArrowRight size={13}/></Link>)}
+              {[["Developer roadmaps","/roadmap"],["Programming quizzes","/practice-quiz"],["Online coding practice","/coding-practice"],["Website builder","/builder"]].map(([label,to])=><Link key={to} to={to} className="inline-flex items-center gap-2 rounded-full border border-white bg-white/90 px-4 py-2.5 text-[11px] font-bold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-200 hover:text-violet-700">{label}<ArrowRight size={13}/></Link>)}
             </nav>
           </div>
         </div>
@@ -228,7 +235,7 @@ export default function HomePage() {
               {[
                 ["Programming notes", "Browse by category or search for a topic. Read to understand the purpose of a concept, explain it in your own words, then make a small example and keep track of questions to revisit.", "/notes", "READ & UNDERSTAND", "text-violet-700"],
                 ["YouTube tutorials", "Find free programming courses more easily. Browse curated learning guides by language, discover recommended YouTube channels, and open lessons directly on YouTube.", "/learning-hub", "LEARN FOR FREE", "text-red-700"],
-                ["Developer roadmaps", "Choose a learning path and use its steps to organize what to study next. Check unfamiliar prerequisites, practise one milestone at a time, and move forward when you can explain and apply the idea.", "/exam-roadmap", "PLAN YOUR NEXT STEP", "text-blue-700"],
+                ["Developer roadmaps", "Choose a learning path and use its steps to organize what to study next. Check unfamiliar prerequisites, practise one milestone at a time, and move forward when you can explain and apply the idea.", "/roadmap", "PLAN YOUR NEXT STEP", "text-blue-700"],
                 ["Practice quizzes", "Use a quiz to check recall and notice which concepts need more work. After each attempt, review why an answer fits; treat guesses and mistakes as prompts for a fresh example, not just a score.", "/practice-quiz", "CHECK YOUR UNDERSTANDING", "text-orange-700"],
                 ["Coding practice & DSA", "After signing in, choose challenges by available topic, language and difficulty. Read the examples and constraints, plan an approach, then implement and review it. Algorithm practice can include patterns such as arrays, strings, hash maps and dynamic programming, depending on the challenges available.", "/coding-practice", "SOLVE & DEBUG", "text-emerald-700"],
                 ["Website Builder", "Sign in to start from a template or a blank canvas. Arrange page sections, edit text and images, adjust the visual theme, create pages, and preview at desktop, tablet and mobile sizes before publishing.", "/builder", "DESIGN & PUBLISH", "text-pink-700"],

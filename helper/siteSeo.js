@@ -15,8 +15,8 @@ export const staticSeo = {
     "Browse programming and technology notes by category. Find clear explanations and examples, then use tags to guide your next study session on Codebricket.",
   ],
   "/": [
-    "Coding Practice, Website Builder & Projects",
-    "Build websites with Codebricket Studio, practise programming challenges, follow developer roadmaps, take quizzes and explore source code projects and study notes.",
+    "Codebricket – Programming Notes, Tutorials & Coding Practice",
+    "Learn programming with free notes, technology tutorials, coding practice, MCQ quizzes, learning roadmaps, website projects, source code and developer resources on Codebricket.",
   ],
   "/service": [
     "Website Projects & Source Codes",
@@ -34,8 +34,8 @@ export const staticSeo = {
     "Study & Developer Categories",
     "Explore technology, debugging, programming and exam preparation learning paths.",
   ],
-  "/exam-roadmap": [
-    "Developer Roadmaps & Programming Learning Paths",
+  "/roadmap": [
+    "Roadmap | Developer Learning Paths",
     "Explore step-by-step developer roadmaps for programming and technology. Follow milestones, check prerequisites and track learning progress at your own pace with Codebricket.",
   ],
   "/practice-quiz": [
@@ -124,7 +124,7 @@ export function seoForPath(pathname) {
         "Publish a shareable website",
       ],
     };
-  } else if (["/exam-roadmap", "/practice-quiz"].includes(pathname)) {
+  } else if (["/roadmap", "/practice-quiz"].includes(pathname)) {
     result.schema = {
       "@context": "https://schema.org",
       "@type": "CollectionPage",

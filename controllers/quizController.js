@@ -15,7 +15,9 @@ export const createQuiz = async (req, res) => {
 // Get all quizzes
 export const getAllQuizzes = async (req, res) => {
   try {
-    const quizzes = await Quiz.find();
+    // ObjectIds include their creation timestamp, so descending _id order also
+    // keeps legacy quizzes (which have no createdAt field) newest first.
+    const quizzes = await Quiz.find().sort({ _id: -1 });
     res.status(200).json(quizzes);
   } catch (error) {
     res.status(500).json({ message: "Error fetching quizzes", error });

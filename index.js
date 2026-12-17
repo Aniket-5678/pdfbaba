@@ -113,6 +113,9 @@ app.use(
     redirect: false,
   }),
 );
+app.get("/exam-roadmap", (req, res) =>
+  res.redirect(301, "/roadmap" + req.originalUrl.slice("/exam-roadmap".length)),
+);
 app.get("*", async (req, res) => {
   if (req.hostname === "www.codebricket.com")
     return res.redirect(301, SITE_URL + req.originalUrl);

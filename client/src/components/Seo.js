@@ -16,8 +16,8 @@ const pages = {
     "Explore domain name ideas for your next project on Codebricket.",
   ],
   "/": [
-    "Codebricket – Learn Programming, Practice Coding & Build Projects",
-    "Explore free programming notes, coding practice, quizzes, YouTube tutorials, exam roadmaps, developer resources, and ready-to-use website projects on Codebricket.",
+    "Codebricket – Programming Notes, Tutorials & Coding Practice",
+    "Learn programming with free notes, technology tutorials, coding practice, MCQ quizzes, learning roadmaps, website projects, source code and developer resources on Codebricket.",
   ],
   "/service": [
     "Ready-Made Website Projects & Source Code",
@@ -31,8 +31,8 @@ const pages = {
     "Programming & Study Categories",
     "Explore organized programming tutorials, technology topics, debugging guides, computer science fundamentals and exam preparation notes by category.",
   ],
-  "/exam-roadmap": [
-    "Developer Roadmaps & Programming Learning Paths",
+  "/roadmap": [
+    "Roadmap | Developer Learning Paths",
     "Explore step-by-step developer roadmaps for programming and technology. Follow milestones, check prerequisites and track learning progress at your own pace with Codebricket.",
   ],
   "/practice-quiz": [
@@ -127,7 +127,7 @@ export default function Seo({ title, description, product }) {
             "Publish a shareable website",
           ],
         }
-    : ["/exam-roadmap", "/practice-quiz", "/learning-hub"].includes(pathname)
+    : ["/roadmap", "/practice-quiz", "/learning-hub"].includes(pathname)
         ? {
             "@context": "https://schema.org",
             "@type": "CollectionPage",

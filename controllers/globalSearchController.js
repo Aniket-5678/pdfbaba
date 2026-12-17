@@ -44,7 +44,7 @@ export async function globalSearch(req, res) {
       { type: "Coding Practice", title: "Coding Practice", description: "Solve programming challenges by language and difficulty", path: "/coding-practice", terms: "coding practice programming challenges" },
       { type: "Quizzes", title: "Practice Quizzes", description: "Test your programming and technology knowledge", path: "/practice-quiz", terms: "quiz quizzes practice test" },
       { type: "Projects", title: "Source Code Projects", description: "Browse ready-made website and software projects", path: "/service", terms: "source code projects templates" },
-      { type: "Roadmaps", title: "Developer Roadmaps", description: "Follow a guided path through a technology topic", path: "/exam-roadmap", terms: "developer roadmap learning path" },
+      { type: "Roadmap", title: "Developer Roadmaps", description: "Follow a guided path through a technology topic", path: "/roadmap", terms: "developer roadmap learning path" },
       { type: "Notes", title: "Study Notes", description: "Browse programming and technology notes", path: "/notes", terms: "study notes programming" },
     ];
     for (const feature of features) {

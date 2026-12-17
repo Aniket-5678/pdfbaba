@@ -29,7 +29,7 @@ const publicToolContent = {
       ["Review your approach", "Check configured tests, revisit a solution explanation when available, and keep track of completed practice in your browser."],
     ],
     action: "Sign in to start coding practice",
-    related: [["Study with programming notes", "/notes"], ["Explore developer roadmaps", "/exam-roadmap"]],
+    related: [["Study with programming notes", "/notes"], ["Explore developer roadmaps", "/roadmap"]],
   },
 };
 

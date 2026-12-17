@@ -26,7 +26,7 @@ export default function Footer() {
               ["Categories", "/categories"],
               ["Study Notes", "/notes"],
               ["YouTube Tutorials", "/learning-hub"],
-              ["Roadmaps", "/exam-roadmap"],
+              ["Roadmap", "/roadmap"],
               ["Practice", "/practice-quiz"],
             ],
           ],

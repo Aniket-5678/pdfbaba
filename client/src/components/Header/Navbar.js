@@ -46,8 +46,8 @@ export default function Navbar() {
     ["Categories", "/categories"],
     ["Notes", "/notes"],
     ["YouTube Tutorials", "/learning-hub"],
-    ["Roadmaps", "/exam-roadmap"],
-    ["Practice", "/practice-quiz"],
+    ["Roadmap", "/roadmap"],
+    ["Quizzes", "/practice-quiz"],
     ["Coding", "/coding-practice"],
     ["Website Builder", "/builder"],
   ];

@@ -356,7 +356,7 @@ const RoadmapSection = () => {
           {/* View All */}
           <button
             type="button"
-            onClick={() => navigate("/exam-roadmap")}
+            onClick={() => navigate("/roadmap")}
             className="group w-fit inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm sm:text-base font-medium shadow-lg shadow-blue-600/20 hover:shadow-blue-600/30 transition-all duration-300"
           >
             View All Roadmaps

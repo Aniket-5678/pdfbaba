@@ -3,9 +3,9 @@ import Roadmap from "../models/roadmap.model.js";
 /* GET ALL ROADMAPS */
 export const getRoadmaps = async (req, res) => {
   try {
-    const roadmaps = await Roadmap.find().select(
-      "category slug level description nodes.id nodes.title",
-    );
+    const roadmaps = await Roadmap.find()
+      .sort({ createdAt: -1, _id: -1 })
+      .select("category slug level description nodes.id nodes.title createdAt");
     res.json(roadmaps);
   } catch (error) {
     res.status(500).json({ message: error.message });

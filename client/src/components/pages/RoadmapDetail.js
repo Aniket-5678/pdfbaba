@@ -137,7 +137,7 @@ export default function RoadmapDetail() {
           <section className="relative overflow-hidden border-b border-violet-100 bg-gradient-to-br from-orange-50/60 via-white to-violet-100/70 px-5 py-9 sm:px-10 sm:py-14">
             <div className="mx-auto max-w-7xl">
               <Link
-                to="/exam-roadmap"
+                to="/roadmap"
                 className="mb-7 inline-flex items-center gap-2 text-xs font-bold text-slate-500 transition hover:text-violet-600"
               >
                 <ChevronLeft size={16} /> Explore all roadmaps
@@ -569,7 +569,7 @@ export default function RoadmapDetail() {
                 Try again
               </button>
               <Link
-                to="/exam-roadmap"
+                to="/roadmap"
                 className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold"
               >
                 Browse roadmaps
